@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account ring detector: evidence board</title>
+<style>
+body{margin:0;font:16px/1.5 Georgia,serif;color:#f3ead8;background:#3b2a1d repeating-linear-gradient(45deg,#3f2d1f 0 6px,#3a291c 6px 12px)}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}h1{font-family:"Courier New",monospace;letter-spacing:.04em}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin:20px 0}
+.polaroid{background:#f8f4ea;color:#222;padding:14px 14px 22px;box-shadow:0 10px 20px rgba(0,0,0,.45);transform:rotate(-1.5deg)}
+.polaroid:nth-child(2n){transform:rotate(1.8deg)}.polaroid h3{margin:0 0 6px;font-family:"Courier New",monospace}
+.big{font-size:2rem;font-weight:700;color:#b3201b}.pin{width:14px;height:14px;border-radius:7px;background:#c62828;margin:-20px auto 8px;box-shadow:0 2px 3px #000}
+table{width:100%;border-collapse:collapse;background:#f8f4ea;color:#222;font-family:"Courier New",monospace;font-size:14px}td,th{padding:6px;border-bottom:1px solid #d8cbb0;text-align:left}
+.ring{color:#b3201b;font-weight:700}a{color:#ffcc80}
+</style></head><body><main>
+<h1>CASE FILE: coordinated sign-up rings</h1>
+<p>Accounts linked by shared devices, cards and IPs, using only links that existed when each account was scored. Synthetic data with planted rings; test window = last 10 days.</p>
+<div class="board" id="b"></div>
+<h2>Review queue, one day</h2><table><thead><tr><th>account</th><th>score</th><th>ring?</th><th>shared device</th><th>shared card</th><th>neighbours</th><th>burst</th></tr></thead><tbody id="q"></tbody></table>
+<p>Code and report: <a href="https://github.com/sanjana-singamsetty/account-ring-detector">github.com/sanjana-singamsetty/account-ring-detector</a></p>
+</main><script>
+(async()=>{const D=await (await fetch("data.json")).json(),f=x=>x==null?"–":x.toFixed(3),b=D.models.per_account_baseline,g=D.models.graph_features;
+const card=(t,v,s)=>`<div class="polaroid"><div class="pin"></div><h3>${t}</h3><div class="big">${v}</div><div>${s}</div></div>`;
+document.getElementById("b").innerHTML=card("PR-AUC, graph model",f(g.test_pr_auc),`per-account baseline: ${f(b.test_pr_auc)}`)+
+card("Precision in the queue",f(g.precision_at_queue),`baseline: ${f(b.precision_at_queue)} · ${g.queue_size} reviews`)+
+card("Rings caught (≥70% members)",f(g["ring_recall@70"]),`of ${g.rings} test rings · baseline ${f(b["ring_recall@70"])}`)+
+card("Leakage test",`+${(100*D.leak.inflation_points).toFixed(1)} pts`,`PR-AUC if future links leak in: ${f(D.leak.leaky_features_test_pr_auc)}`);
+document.getElementById("q").innerHTML=D.queue.rows.map(r=>`<tr><td>${r.account}</td><td>${r.score.toFixed(3)}</td><td class="${r.ring_member?"ring":""}">${r.ring_member?"RING":"no"}</td><td>${r.shared_device}</td><td>${r.shared_card}</td><td>${r.neighbors}</td><td>${r.burst_neighbors}</td></tr>`).join("");})();
+</script></body></html>

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "account-ring-detector"
+version = "0.1.0"
+description = "Fraud-ring detection from time-aware shared device/card/IP graph features vs a per-account baseline"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<2", "pandas>=2.2,<3", "scikit-learn>=1.5,<1.6", "lightgbm==4.7.0",
+                "onnx==1.17.0", "onnxruntime==1.20.1", "onnxmltools==1.13.0", "protobuf==5.29.3"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+rings = "rings.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
